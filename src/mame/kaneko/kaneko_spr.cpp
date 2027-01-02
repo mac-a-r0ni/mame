@@ -8,7 +8,11 @@
        KC-002 L0002 023 9321EK702 ('type 1') (gtmr, bloodwar etc., confirmed)
 
 
-    [ 1024 Sprites ]
+    [ 465 Sprites (VU-002), 1024 Sprites (KC-002) ]
+
+        The VU-002 stops after 0x1d1 sprites regardless of the sprite RAM size.
+        blazeon, wingforc and shogwarr copy exactly that many every frame, and
+        berlwall hides a 'COPY BOARD!' message just past the end of the list.
 
         Sprites are 16 x 16 x 4 in the older games, 16 x 16 x 8 in
         gtmr & gtmr2.
@@ -38,7 +42,8 @@ kaneko16_sprite_device::kaneko16_sprite_device(
 		device_type type,
 		const char *tag,
 		device_t *owner,
-		u32 clock)
+		u32 clock,
+		int max_sprites)
 	: device_t(mconfig, type, tag, owner, clock)
 	, device_gfx_interface(mconfig, *this, nullptr)
 	, device_video_interface(mconfig, *this)
@@ -46,6 +51,7 @@ kaneko16_sprite_device::kaneko16_sprite_device(
 	, m_sprite_xoffs(0)
 	, m_sprite_yoffs(0)
 	, m_colbase(0)
+	, m_max_sprites(max_sprites)
 	, m_sprite_flipx(false)
 	, m_sprite_flipy(false)
 	, m_keep_sprites(false) // default disabled for games not using it
@@ -212,7 +218,7 @@ int kaneko16_sprite_device::parse_sprite(int i, struct tempsprite_t *s, u16* spr
 {
 	const int offs = i * 8 / 2;
 
-	if (offs >= (spriteram16_bytes / 2))  return -1;
+	if ((i >= m_max_sprites) || (offs >= (spriteram16_bytes / 2)))  return -1;
 
 	const u16 attr = spriteram16[offs + 0];
 	s->code        = spriteram16[offs + 1];
@@ -603,12 +609,12 @@ void kaneko16_sprite_device::render_sprites(const rectangle &cliprect, u16* spri
 }
 
 kaneko_vu002_sprite_device::kaneko_vu002_sprite_device(const machine_config &mconfig, const char *tag, device_t *owner, u32 clock)
-	: kaneko16_sprite_device(mconfig, KANEKO_VU002_SPRITE, tag, owner, clock)
+	: kaneko16_sprite_device(mconfig, KANEKO_VU002_SPRITE, tag, owner, clock, 0x1d1)
 {
 }
 
 kaneko_kc002_sprite_device::kaneko_kc002_sprite_device(const machine_config &mconfig, const char *tag, device_t *owner, u32 clock)
-	: kaneko16_sprite_device(mconfig, KANEKO_KC002_SPRITE, tag, owner, clock)
+	: kaneko16_sprite_device(mconfig, KANEKO_KC002_SPRITE, tag, owner, clock, 0x400)
 {
 }
 

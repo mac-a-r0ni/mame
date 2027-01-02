@@ -48,7 +48,6 @@ public:
 		m_eeprom(*this, "eeprom"),
 		m_watchdog(*this, "watchdog"),
 		m_spriteram(*this, "spriteram"),
-		m_mainregion(*this, "maincpu"),
 		m_mainram(*this, "mainram"),
 		m_mcuram(*this, "mcuram"),
 		m_okiregion(*this, "oki%u", 1),
@@ -78,7 +77,6 @@ protected:
 	optional_device<watchdog_timer_device> m_watchdog;
 	optional_device<buffered_spriteram16_device> m_spriteram;
 
-	required_region_ptr<u16> m_mainregion;
 	optional_shared_ptr<u16> m_mainram;
 	optional_shared_ptr<u16> m_mcuram;
 
@@ -205,11 +203,6 @@ public:
 	{
 	}
 
-	void init_berlwall() ATTR_COLD;
-	void init_berlwallk() ATTR_COLD;
-	void init_berlwallt() ATTR_COLD;
-	void init_berlwall_common() ATTR_COLD;
-
 	void berlwall(machine_config &config) ATTR_COLD;
 
 protected:
@@ -239,7 +232,6 @@ private:
 	u32 screen_update(screen_device &screen, bitmap_rgb32 &bitmap, const rectangle &cliprect);
 	void render_15bpp_bitmap(bitmap_rgb32 &bitmap, const rectangle &cliprect);
 
-	void patch_protection(u32 bra_offset,u16 bra_value,u16 checksum) ATTR_COLD;
 	void berlwall_map(address_map &map) ATTR_COLD;
 };
 

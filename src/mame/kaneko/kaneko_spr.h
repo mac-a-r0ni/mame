@@ -65,7 +65,8 @@ protected:
 			device_type type,
 			const char *tag,
 			device_t *owner,
-			u32 clock);
+			u32 clock,
+			int max_sprites);
 
 	virtual void device_start() override ATTR_COLD;
 	virtual void device_reset() override ATTR_COLD;
@@ -88,6 +89,9 @@ protected:
 	u16 m_colbase;
 
 private:
+	// number of sprite list entries the chip processes
+	const int m_max_sprites;
+
 	// registers
 	bool m_sprite_flipx;
 	bool m_sprite_flipy;
